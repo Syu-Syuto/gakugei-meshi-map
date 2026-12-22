@@ -17,7 +17,16 @@ test('投稿→3回承認→店舗編集→一括入力→既存店への追加�
  await writeFile(new URL('app-dom.js',qa),source);
  await import(new URL('app-dom.js',qa).href);
  const $=s=>window.document.querySelector(s),flush=async()=>{for(let i=0;i<8;i++)await new Promise(r=>setTimeout(r,0));},submit=f=>f.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
- await flush();$('#open-submit').click();const form=$('#submission-form');
+ await flush();
+ assert.equal($('footer a[href^="https://x.com/"]'),null);
+ $('footer [data-policy]').click();assert.ok($('#policy').open);$('#policy').close();
+ $('#contact').click();assert.ok($('#report-dialog').open);$('#report-dialog').close();
+ $('.card').click();await flush();
+ assert.ok(!$('#detail-content').textContent.includes('架空店舗です'));
+ [...document.querySelectorAll('#detail-content button')].find(b=>b.textContent==='掲載内容を報告').click();
+ assert.ok($('#report-title').textContent.includes($('#detail-title').textContent));
+ $('#report-dialog').close();$('#detail-dialog').close();
+ $('#open-submit').click();const form=$('#submission-form');
  const existingName=document.querySelector('.card h3').textContent;
  form.elements.name.value=existingName;form.elements.recommended_menu.value='引き継ぐメニュー';form.elements.name.dispatchEvent(new Event('input'));assert.equal($('#duplicate-notice').hidden,false);assert.ok(form.elements.name.validationMessage);$('#duplicate-notice button').click();await flush();assert.equal(form.elements.name.disabled,true);assert.equal(form.elements.recommended_menu.value,'引き継ぐメニュー');assert.equal($('#duplicate-notice').hidden,true);$('#submit-dialog').close();$('#open-submit').click();
  form.elements.name.value='DOM追加店';form.elements.genre.value='定食';form.elements.budget_yen.value='1000';form.elements.recommended_menu.value='テスト定食';form.elements.confirmed.checked=true;

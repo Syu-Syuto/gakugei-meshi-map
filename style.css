@@ -99,3 +99,15 @@ dialog input,dialog select,dialog textarea{font-size:16px}
 .community{flex-direction:column}
 .community button{width:100%}
 }
+
+#policy article,#report-form,#report-status{padding:0 20px 18px}
+#policy article,#reports-list,#report-title{overflow-wrap:anywhere}
+#policy h3{color:var(--warm);margin:1.3em 0 .25em}
+#policy p{margin:.6em 0;font-size:14px}
+#reports{margin:12px 0;background:var(--paper);padding:12px}
+#reports summary{cursor:pointer;font-weight:bold}
+#reports article{border-top:1px solid var(--line);margin-top:12px;padding:12px 0}
+#reports p{white-space:pre-wrap}
+footer button[data-policy],#contact{white-space:normal;text-align:left;padding:4px;color:var(--ink);text-decoration:underline}
+#report-dialog{max-width:min(490px,95vw)}
+#report-form[hidden]{display:none}

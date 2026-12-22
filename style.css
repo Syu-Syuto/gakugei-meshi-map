@@ -35,3 +35,67 @@ dialog{background:var(--surface);border-color:#bac7b3;border-radius:12px;box-sha
 .travel-filter{grid-template-columns:minmax(90px,.85fr) minmax(128px,1.2fr)}
 
 .duplicate-notice{border-left:3px solid #94512e;padding:12px;background:#f5eadd;margin:12px 0;color:#653b25;border-radius:0 8px 8px 0}.duplicate-notice button{margin-top:6px}.duplicate-notice .help{margin:5px 0}
+
+/* 学芸大めしマップ */
+:root{--ink:#203354;--blue:#203354;--muted:#596071;--paper:#fdf5df;--surface:#fffefa;--line:#ded6c4;--soft:#fff1c8;--warm:#ae301e}
+body{background:var(--surface)}
+header{background:var(--paper);box-shadow:0 0 0 100vmax var(--paper);clip-path:inset(0 -100vmax);padding-block:9px;border-bottom:3px solid var(--ink)}
+header h1{margin:0;line-height:0}
+.brand img{width:260px;max-width:52vw;height:auto;display:block}
+.primary,.pin{background:var(--warm)}
+.primary{border-color:var(--warm);font-weight:bold}
+.primary:hover{background:#872215}
+#open-submit:before{content:"＋ ";font-weight:bold}
+button,input,textarea,select,dialog,.outline{border-color:#b6b4ae;border-radius:5px}
+.primary{border-color:var(--warm)}
+.notice:empty,#toggle{display:none}
+.filters{margin:17px 0 0;border:0;padding-bottom:0;gap:10px}
+.filters select,.search input{height:46px;background:white}
+.search input{font-size:16px;padding-left:36px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' stroke='%23203354' stroke-width='2' fill='none'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3Cpath d='M13 13L19 19'/%3E%3C/svg%3E") no-repeat 10px center}
+.travel-help{margin:10px 0}
+.map-wrap{border:1px solid var(--ink);border-radius:5px}
+.map-caption,.dialog-head{background:var(--paper);color:var(--ink)}
+.pin.campus-pin,.campus-pin{background:var(--ink)}
+.list-heading{border-bottom:2px solid var(--ink)}
+.list-heading h2{font-size:17px}
+#count,.tag,.form-section h3,.recommendation h3{color:var(--warm);font-weight:bold}
+.card,.card:first-child{padding:13px 10px 13px 0;grid-template-columns:40px minmax(0,1fr);border-radius:0}
+.card-index{grid-row:1/span 5;display:grid;place-items:center;width:30px;height:30px;background:var(--warm);color:white;border-radius:50%;font-weight:bold}
+.dish{margin:0 0 4px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.card-bottom{margin-top:4px}
+.card-bottom span:after{content:" ›"}
+.community{border-top:3px double var(--ink)}
+#queue details,#managed-restaurants details{background:var(--paper)}
+@media(max-width:1150px){
+.filters{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+.filters .search{grid-column:1/3}
+#toggle{display:block;min-width:104px;background:var(--ink);color:white;height:46px;font-size:14px}
+#toggle[aria-expanded=true]{background:var(--warm)}
+.filters:not(.expanded)>:not(.search):not(#toggle){display:none}
+.filters.expanded{grid-template-columns:repeat(2,minmax(0,1fr))}
+.filters.expanded .search{grid-column:1}
+.filters .travel-filter,.filters #reset{grid-column:1/-1}
+.filters select{font-size:16px}
+}
+@media(max-width:680px){
+header{padding:7px 14px 7px 6px;gap:4px}
+#open-submit{font-size:13px;padding:5px 9px}
+main{padding:0 13px}
+.filters{margin-top:13px;gap:8px}
+.filters.expanded .search{grid-column:1/-1}
+.filters.expanded #toggle{grid-column:1/-1}
+.travel-help{font-size:11px;margin:6px 0 9px}
+#map{height:clamp(230px,36svh,350px)}
+.explorer{gap:10px}
+.map-caption{padding:6px 8px}
+dialog input,dialog select,dialog textarea{font-size:16px}
+}
+
+.visit-note{margin:14px 0 0;border-left:3px solid var(--warm);padding-left:10px;color:var(--ink);font-size:13px;line-height:1.7}
+.community h2{font-size:17px}
+.community p{font-size:14px;margin:5px 0 0}
+@media(max-width:680px){
+.visit-note{font-size:12px;margin-top:10px}
+.community{flex-direction:column}
+.community button{width:100%}
+}

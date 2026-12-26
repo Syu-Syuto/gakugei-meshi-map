@@ -56,9 +56,11 @@ function initMap(){
   markers=L.layerGroup().addTo(map);
 }
 function getFilters(){return Object.fromEntries(['search','genre','price','travel','distance','purpose','parking','sort'].map(k=>[k,$('#'+k).value]));}
-function updateTravelHelp(){setStatus('#travel-help',$('#travel').value==='bicycle'?'自転車の時間は徒歩ルートから計算した目安です。駐輪時間は含みません。':'小金井キャンパス正門から徒歩約25分圏内');}
+function updateTravelHelp(){setStatus('#travel-help',$('#travel').value==='bicycle'?'正門からの徒歩ルートを自転車で分速200mとして計算した目安です。駐輪時間は含みません。':'小金井キャンパス正門からの目安です。徒歩は分速80mで計算しています。');}
 $('#travel').addEventListener('change',updateTravelHelp);
+let listReady=false;
 function render(){
+  if(!listReady)return;
   if(demo)setStatus('#mode','動作確認用のサンプルを表示しています。実在するお店ではありません。');
   const shown=filterRestaurants(rows,getFilters());const active=$('.filters').querySelectorAll('select');
   const n=Array.from(active).filter(x=>x.selectedIndex>0).length;
@@ -103,7 +105,7 @@ $('#toggle').onclick=e=>{
  e.currentTarget.setAttribute('aria-expanded',String(open));
 };
 $('#reset').onclick=()=>{$('#search').value='';$('#genre').value='';$('#price').value='';$('#distance').value='';$('#travel').value='walk';$('#parking').value='';$('#purpose').value='';updateTravelHelp();$('#sort').value='distance';render();};
-async function load(){if(demo){rows=publicRestaurants(allDemoRestaurants());}else{const result=await readPublished();if(result.error)throw result.error;rows=publicRestaurants(result.data);}if(selectedId&&!rows.some(r=>r.id===selectedId)){$('#detail-dialog').close();$('#detail-content').replaceChildren();selectedId=null;}render();}
+async function load(){if(demo){rows=publicRestaurants(allDemoRestaurants());}else{const result=await readPublished();if(result.error)throw result.error;rows=publicRestaurants(result.data);}if(selectedId&&!rows.some(r=>r.id===selectedId)){$('#detail-dialog').close();$('#detail-content').replaceChildren();selectedId=null;}listReady=true;$('#count-label').hidden=false;render();}
 $('#google-url').addEventListener('change',()=>{try{if($('#google-url').value)parseGoogleUrl($('#google-url').value);setStatus('#url-status','リンクを確認しました。店名は下の欄へご自身で入力してください。');}catch{setStatus('#url-status','Googleマップの共有URLを貼ってください。Appleの「マップ」のリンクには対応していません。');}});
 function renderPhotoPreviews(){
  const target=$('#photo-previews');target.replaceChildren();
@@ -242,10 +244,30 @@ function showPasswordRecovery(){
   recovery.onsubmit=e=>{e.preventDefault();busy(save,async()=>{if(password.value!==confirmation.value)throw new Error('パスワードが一致していません。');const {error}=await db.auth.updateUser({password:password.value});if(error)throw error;recovery.reset();recovery.remove();setStatus('#admin-status','パスワードを更新しました。');await showQueue();},'#admin-status');};
   if(!$('#admin-dialog').open)$('#admin-dialog').showModal();setStatus('#admin-status','メールの本人確認が完了しました。新しいパスワードを設定してください。');
 }
+let importAttempt=0;
 async function start(){
   setStatus('#mode',demo?'動作確認用のサンプルを表示しています。実在するお店ではありません。':'');
-  initMap();if(!demo){const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');db=createClient(config.supabaseUrl,config.supabasePublishableKey);db.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY')showPasswordRecovery();});}
+  if(!demo&&!db){const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'+(importAttempt++ ? '?retry='+importAttempt : ''));db=createClient(config.supabaseUrl,config.supabasePublishableKey);db.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY')showPasswordRecovery();});}
   await load();if(window.location.hash==='#admin')$('#open-admin').click();
 }
 const workflows=createAdminWorkflows({getDb:()=>db,demo,refresh:async()=>{await showQueue();await load();},appendPhoto,appendRecommendation,getDemoRestaurants:allDemoRestaurants,convertDemo:(item,target)=>{Object.assign(item,{submission_kind:'addition',target_restaurant_id:target.id,name:target.name,genre:target.genre,address:target.address});},getDemoExtras:r=>{const additions=pending.filter(p=>p.status==='approved'&&p.submission_kind==='addition'&&p.target_restaurant_id===r.id);if(!additions.length)return {groups:[],posts:[]};const posts=[r,...additions].map(p=>({...p,group_id:p.recommended_menu||null}));const groups=[...new Set(posts.map(p=>p.recommended_menu).filter(Boolean))].map(name=>({id:name,name,count:1}));return {groups,posts,has_managed_posts:true};},openAddition:r=>{$('#detail-dialog').close();openSubmission(r);}});
-start().catch(e=>{setStatus('#mode','読み込みに失敗しました：'+e.message);$('#results').append(el('p','接続設定と通信状態を確認してください。','empty'));});
+try { initMap(); } catch {
+  markers=null;
+  map=null;
+  $('#map').replaceChildren(el('p','地図を表示できません。お店は一覧から探せます。','empty'));
+}
+async function startList(){
+  const results=$('#results');
+  results.replaceChildren(el('p','お店を読み込んでいます…','empty'));
+  try {
+    await start();
+  } catch {
+    const retry=el('button','再試行','retry-list');
+    retry.type='button';
+    retry.onclick=startList;
+    const message=el('div','お店を読み込めませんでした。通信状態を確認してください。','empty');
+    message.append(retry);
+    results.replaceChildren(message);
+  }
+}
+startList();
